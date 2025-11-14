@@ -68,4 +68,33 @@ export const api = {
   lessons: {
     getById: (id: number) => request(`/lessons/${id}`),
   },
+  admin: {
+    getList: (model: string, params?: { page?: number; limit?: number; search?: string; subjectId?: number; gradeLevelId?: number; courseId?: number }) => {
+      const filteredParams: Record<string, string> = {};
+      if (params?.page) filteredParams.page = String(params.page);
+      if (params?.limit) filteredParams.limit = String(params.limit);
+      if (params?.search) filteredParams.search = params.search;
+      if (params?.subjectId && params.subjectId > 0) filteredParams.subjectId = String(params.subjectId);
+      if (params?.gradeLevelId && params.gradeLevelId > 0) filteredParams.gradeLevelId = String(params.gradeLevelId);
+      if (params?.courseId && params.courseId > 0) filteredParams.courseId = String(params.courseId);
+      
+      const query = new URLSearchParams(filteredParams).toString();
+      return request(`/admin/${model}${query ? `?${query}` : ''}`);
+    },
+    getOne: (model: string, id: number) => request(`/admin/${model}/${id}`),
+    create: (model: string, data: any) =>
+      request(`/admin/${model}`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    update: (model: string, id: number, data: any) =>
+      request(`/admin/${model}/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      }),
+    delete: (model: string, id: number) =>
+      request(`/admin/${model}/${id}`, {
+        method: 'DELETE',
+      }),
+  },
 };

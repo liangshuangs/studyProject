@@ -5,19 +5,13 @@ import authRoutes from './routes/auth.js';
 import subjectRoutes from './routes/subjects.js';
 import courseRoutes from './routes/courses.js';
 import lessonRoutes from './routes/lessons.js';
+import adminRoutes from './routes/admin.js';
+import aiRoutes from './routes/ai.js';
 
 dotenv.config();
 
 const app = Fastify({
-  logger: {
-    transport: {
-      target: 'pino-pretty',
-      options: {
-        translateTime: 'HH:MM:ss Z',
-        ignore: 'pid,hostname',
-      },
-    },
-  },
+  logger: true,
 });
 
 await app.register(cors, {
@@ -32,6 +26,8 @@ app.register(authRoutes, { prefix: '/auth' });
 app.register(subjectRoutes, { prefix: '/subjects' });
 app.register(courseRoutes, { prefix: '/courses' });
 app.register(lessonRoutes, { prefix: '/lessons' });
+app.register(adminRoutes, { prefix: '/admin' });
+app.register(aiRoutes, { prefix: '/ai' });
 
 const PORT = Number(process.env.PORT || 4000);
 const HOST = '0.0.0.0';
