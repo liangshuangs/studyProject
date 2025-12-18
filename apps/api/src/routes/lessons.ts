@@ -48,4 +48,20 @@ export default async function lessonRoutes(app: FastifyInstance) {
       throw error;
     }
   });
+
+  app.get('/:id/exercises', async (req: FastifyRequest<{ Params: { id: string } }>) => {
+    try {
+      const lessonId = parseInt(req.params.id);
+
+      const exercises = await prisma.exercise.findMany({
+        where: { lessonId },
+        orderBy: { order: 'asc' },
+      });
+
+      return exercises;
+    } catch (error) {
+      app.log.error(error);
+      throw error;
+    }
+  });
 }

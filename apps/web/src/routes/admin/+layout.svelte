@@ -10,6 +10,7 @@
 		{ path: '/admin/grades', label: '年级管理', iconText: '级' },
 		{ path: '/admin/courses', label: '课程管理', iconText: '课' },
 		{ path: '/admin/lessons', label: '课节管理', iconText: '节' },
+		{ path: '/admin/exercises', label: '习题管理', iconText: '题' },
 		{ path: '/admin/users', label: '用户管理', iconText: '用' },
 	];
 

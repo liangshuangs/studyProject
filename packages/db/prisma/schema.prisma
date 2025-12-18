@@ -55,6 +55,7 @@ model Lesson {
   createdAt DateTime   @default(now())
   course    Course     @relation(fields: [courseId], references: [id])
   progress  Progress[]
+  exercises Exercise[]
 
   @@unique([courseId, order])
 }
@@ -80,4 +81,18 @@ model Progress {
   lesson    Lesson   @relation(fields: [lessonId], references: [id])
 
   @@unique([userId, lessonId])
+}
+
+model Exercise {
+  id        Int      @id @default(autoincrement())
+  lessonId  Int
+  order     Int
+  type      String   @default("fill_blank")
+  content   String
+  question  String?
+  answer    String?
+  createdAt DateTime @default(now())
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+
+  @@unique([lessonId, order])
 }

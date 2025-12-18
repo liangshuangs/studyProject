@@ -10,6 +10,7 @@ const modelMap: Record<string, any> = {
   courses: prisma.course,
   lessons: prisma.lesson,
   users: prisma.user,
+  exercises: prisma.exercise,
 };
 
 const includeMap: Record<string, any> = {
@@ -23,6 +24,18 @@ const includeMap: Record<string, any> = {
       include: {
         subject: true,
         gradeLevel: true,
+      },
+    },
+  },
+  exercises: {
+    lesson: {
+      include: {
+        course: {
+          include: {
+            subject: true,
+            gradeLevel: true,
+          },
+        },
       },
     },
   },
@@ -52,6 +65,15 @@ const LessonSchema = z.object({
   content: z.string(),
 });
 
+const ExerciseSchema = z.object({
+  lessonId: z.number().int().positive(),
+  order: z.number().int().positive(),
+  type: z.enum(['single_choice', 'multiple_choice', 'fill_blank']).default('fill_blank'),
+  content: z.string().min(1),
+  question: z.string().optional(),
+  answer: z.string().optional(),
+});
+
 const UserUpdateSchema = z.object({
   email: z.string().email().optional(),
   username: z.string().min(2).optional(),
@@ -62,6 +84,7 @@ const schemaMap: Record<string, z.ZodSchema> = {
   grades: GradeLevelSchema,
   courses: CourseSchema,
   lessons: LessonSchema,
+  exercises: ExerciseSchema,
 };
 
 export default async function adminRoutes(app: FastifyInstance) {
@@ -90,6 +113,8 @@ export default async function adminRoutes(app: FastifyInstance) {
             where = { title: { contains: search } };
           } else if (model === 'lessons') {
             where = { title: { contains: search } };
+          } else if (model === 'exercises') {
+            where = { content: { contains: search } };
           } else if (model === 'users') {
             where = {
               OR: [{ email: { contains: search } }, { username: { contains: search } }],
@@ -120,6 +145,29 @@ export default async function adminRoutes(app: FastifyInstance) {
               }
               if (gradeLevelId && Number(gradeLevelId) > 0) {
                 where.course.gradeLevelId = Number(gradeLevelId);
+              }
+            }
+          }
+        }
+
+        // 添加习题的筛选
+        if (model === 'exercises') {
+          const { lessonId } = req.query;
+          if (lessonId && Number(lessonId) > 0) {
+            where.lessonId = Number(lessonId);
+          } else if (courseId || subjectId || gradeLevelId) {
+            // 通过课节关联查询
+            where.lesson = {};
+            if (courseId && Number(courseId) > 0) {
+              where.lesson.courseId = Number(courseId);
+            }
+            if ((subjectId && Number(subjectId) > 0) || (gradeLevelId && Number(gradeLevelId) > 0)) {
+              where.lesson.course = {};
+              if (subjectId && Number(subjectId) > 0) {
+                where.lesson.course.subjectId = Number(subjectId);
+              }
+              if (gradeLevelId && Number(gradeLevelId) > 0) {
+                where.lesson.course.gradeLevelId = Number(gradeLevelId);
               }
             }
           }
